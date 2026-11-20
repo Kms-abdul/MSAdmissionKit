@@ -17,6 +17,9 @@ const Sidebar: React.FC<SidebarProps> = ({ currentIndex, onPageSelect, isOpen, o
   }, []);
 
   return (
+    <>
+    {/* Tap outside to close (phones / tablets) */}
+    {isOpen && <div className="fixed inset-0 z-30 bg-black/40 lg:hidden" onClick={onToggle} />}
     <aside
       className={`
         fixed inset-y-0 left-0 z-40 w-56 text-white transform transition-transform duration-300 ease-in-out
@@ -24,9 +27,14 @@ const Sidebar: React.FC<SidebarProps> = ({ currentIndex, onPageSelect, isOpen, o
         lg:relative lg:translate-x-0 border-r border-indigo-900/50 flex flex-col
       `}
     >
-      <div className="px-4 py-2 border-b border-indigo-800/40" style={{ background: 'linear-gradient(135deg, #21b158ff 0%, #182d66ff 80%)' }}>
+      <div className="px-4 py-2 border-b border-indigo-800/40 flex items-center gap-2" style={{ background: 'linear-gradient(135deg, #21b158ff 0%, #182d66ff 80%)' }}>
+        <div className="flex-1 min-w-0">
         <h1 className="text-base font-bold tracking-tight text-white/200 mt-0.5 ">Admission Kit 2027</h1>
         <p className="text-[10px] text-white/100 mt-0.5 uppercase font-semibold">MS Education Academy</p>
+        </div>
+        <button onClick={onToggle} className="lg:hidden p-1.5 rounded-md text-white/80 hover:text-white hover:bg-white/10 shrink-0" title="Close menu">
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
       </div>
 
       <nav className="flex-1 overflow-y-auto custom-scrollbar" style={{ background: 'linear-gradient(180deg, #420d6eff 0%, #0f3f17ff 80%)' }}>
@@ -101,6 +109,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentIndex, onPageSelect, isOpen, o
         &copy; 2026 MS Education Academy. All Rights Reserved.
       </div>
     </aside>
+    </>
   );
 };
 

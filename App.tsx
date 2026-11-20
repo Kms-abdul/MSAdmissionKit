@@ -4,11 +4,27 @@ import { useState, useEffect, useCallback } from 'react';
 import Viewer from './components/Viewer';
 import Sidebar from './components/Sidebar';
 import { BROCHURE_PAGES } from './constants';
+import { initNativeUpdates, initWebOffline, isNative } from './lib/platform';
+import { App as CapApp } from '@capacitor/app';
+
+// Supports shared links like https://msadmissionkit.vercel.app/?page=35
+const initialPage = (() => {
+  const n = parseInt(new URLSearchParams(window.location.search).get('page') || '', 10);
+  return n >= 1 && n <= BROCHURE_PAGES.length ? n - 1 : 0;
+})();
 
 const App: React.FC = () => {
-  const [currentPageIndex, setCurrentPageIndex] = useState(0);
+  const [currentPageIndex, setCurrentPageIndex] = useState(initialPage);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [showOverlay, setShowOverlay] = useState(true);
+  const [applyUpdate, setApplyUpdate] = useState<null | (() => void)>(null);
+
+  // Offline support + automatic updates from Vercel
+  useEffect(() => {
+    const onReady = (apply: () => void) => setApplyUpdate(() => apply);
+    initNativeUpdates(onReady);
+    initWebOffline(onReady);
+  }, []);
 
   useEffect(() => {
     if (window.innerWidth >= 1024) {
@@ -17,7 +33,7 @@ const App: React.FC = () => {
   }, []);
 
   const handleEnterFullscreen = () => {
-    document.documentElement.requestFullscreen().catch(() => { });
+    document.documentElement.requestFullscreen?.().catch(() => { });
     setShowOverlay(false);
   };
 
@@ -32,6 +48,20 @@ const App: React.FC = () => {
       setCurrentPageIndex(prev => prev - 1);
     }
   }, [currentPageIndex]);
+
+  // Android back button: close menu -> previous page -> exit app
+  const backState = React.useRef({ sidebar: isSidebarOpen, page: currentPageIndex });
+  backState.current = { sidebar: isSidebarOpen, page: currentPageIndex };
+  useEffect(() => {
+    if (!isNative) return;
+    const sub = CapApp.addListener('backButton', () => {
+      const { sidebar, page } = backState.current;
+      if (sidebar && window.innerWidth < 1024) setIsSidebarOpen(false);
+      else if (page > 0) setCurrentPageIndex(page - 1);
+      else CapApp.exitApp();
+    });
+    return () => { sub.then(s => s.remove()); };
+  }, []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -62,6 +92,14 @@ const App: React.FC = () => {
         </div>
       )}
 
+      {applyUpdate && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[95] w-[calc(100%-2rem)] max-w-md bg-slate-900 text-white text-sm rounded-xl shadow-2xl px-4 py-3 flex items-center gap-3">
+          <span className="flex-1">A new version of the Admission Kit is ready.</span>
+          <button onClick={() => applyUpdate()} className="bg-emerald-500 hover:bg-emerald-400 px-3 py-1 rounded-lg font-semibold">Update</button>
+          <button onClick={() => setApplyUpdate(null)} className="text-white/60 px-1">Later</button>
+        </div>
+      )}
+
       <Sidebar
         currentIndex={currentPageIndex}
         onPageSelect={setCurrentPageIndex}
@@ -70,16 +108,6 @@ const App: React.FC = () => {
       />
 
       <div className="flex-1 flex flex-col h-full overflow-hidden relative">
-        {!isSidebarOpen && (
-          <button
-            onClick={() => setIsSidebarOpen(true)}
-            className="absolute top-4 left-4 z-30 p-2 bg-slate-900 text-white rounded-md shadow-lg lg:hidden"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
-          </button>
-        )}
 
         <Viewer
           currentPage={BROCHURE_PAGES[currentPageIndex]}
@@ -90,6 +118,7 @@ const App: React.FC = () => {
           total={BROCHURE_PAGES.length}
           currentNumber={currentPageIndex + 1}
           onPageSelect={setCurrentPageIndex}
+          onMenu={!isSidebarOpen ? () => setIsSidebarOpen(true) : undefined}
         />
       </div>
     </div>

@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { PageInfo } from '../types';
 import { BROCHURE_PAGES } from '../constants';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import ShareMenu from './ShareMenu';
+import { openExternal } from '../lib/platform';
 
 interface ViewerProps {
   currentPage: PageInfo;
@@ -14,6 +16,8 @@ interface ViewerProps {
   total: number;
   currentNumber: number;
   onPageSelect?: (index: number) => void;
+  /** Shown on small screens when the sidebar is closed */
+  onMenu?: () => void;
 }
 
 const Viewer: React.FC<ViewerProps> = ({
@@ -24,7 +28,8 @@ const Viewer: React.FC<ViewerProps> = ({
   canPrev,
   total,
   currentNumber,
-  onPageSelect
+  onPageSelect,
+  onMenu
 }) => {
   const [loading, setLoading] = useState(true);
   const touchStartX = React.useRef<number>(0);
@@ -60,14 +65,25 @@ const Viewer: React.FC<ViewerProps> = ({
     >
       {/* Header Bar */}
       <header className="h-10 bg-white border-b border-gray-200 flex items-center justify-between px-4 z-10 shadow-sm relative">
-        <div className="flex items-center gap-4">
-          <div className="hidden sm:block">
-            <h2 className="text-sm font-bold text-gray-800">{currentPage.title}</h2>
-            <p className="text-[10px] text-gray-400 font-medium">{currentPage.category}</p>
+        <div className="flex items-center gap-3 min-w-0">
+          {onMenu && (
+            <button
+              onClick={onMenu}
+              className="p-1.5 -ml-2 rounded-md bg-slate-900 text-white shadow lg:hidden shrink-0"
+              title="Open menu"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          )}
+          <div className="hidden sm:block min-w-0">
+            <h2 className="text-sm font-bold text-gray-800 truncate">{currentPage.title}</h2>
+            <p className="text-[10px] text-gray-400 font-medium truncate">{currentPage.category}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           <button
             onClick={onPrev}
             disabled={!canPrev}
@@ -90,9 +106,9 @@ const Viewer: React.FC<ViewerProps> = ({
           <button
             onClick={() => {
               if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen();
+                document.documentElement.requestFullscreen?.().catch(() => { });
               } else {
-                document.exitFullscreen();
+                document.exitFullscreen?.().catch(() => { });
               }
             }}
             className="p-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600 transition-colors ml-1"
@@ -102,6 +118,7 @@ const Viewer: React.FC<ViewerProps> = ({
               <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
             </svg>
           </button>
+          <ShareMenu page={currentPage} pageNumber={currentNumber} />
         </div>
       </header>
 
@@ -135,7 +152,7 @@ const Viewer: React.FC<ViewerProps> = ({
             href="https://msea.myclassboard.com/"
             target="_blank"
             rel="noopener noreferrer"
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) => { e.stopPropagation(); e.preventDefault(); openExternal('https://msea.myclassboard.com/'); }}
             onTouchEnd={(e) => e.stopPropagation()}
             className="absolute bottom-8 right-6 sm:bottom-12 sm:right-12 z-50 bg-white/95 hover:bg-white text-emerald-700 px-5 py-3 sm:px-6 sm:py-3 rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 font-bold flex items-center gap-2 group backdrop-blur-sm border border-emerald-100/50"
           >
