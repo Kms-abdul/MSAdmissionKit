@@ -1,5 +1,6 @@
 import path from 'path';
 import fs from 'fs';
+import crypto from 'crypto';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import AdmZip from 'adm-zip';
@@ -44,8 +45,9 @@ function offlineAndUpdates(): Plugin {
       for (const f of files) zip.addLocalFile(path.join(dist, f), path.posix.dirname(f) === '.' ? '' : path.posix.dirname(f));
       const zipName = `update/bundle-${BUILD_ID}.zip`;
       zip.writeZip(path.join(dist, zipName));
+      const checksum = crypto.createHash('sha256').update(fs.readFileSync(path.join(dist, zipName))).digest('hex');
 
-      fs.writeFileSync(path.join(dist, 'version.json'), JSON.stringify({ id: BUILD_ID, zip: '/' + zipName }));
+      fs.writeFileSync(path.join(dist, 'version.json'), JSON.stringify({ id: BUILD_ID, zip: '/' + zipName, checksum }));
       console.log(`\n[offline-and-updates] build ${BUILD_ID}: ${files.length} files cached, update bundle ${zipName}`);
     },
   };

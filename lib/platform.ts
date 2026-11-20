@@ -101,7 +101,7 @@ export function mailtoLink(p: SharePayload) {
 
 /* ---------------- Updates ---------------- */
 
-interface RemoteVersion { id: string; zip: string }
+interface RemoteVersion { id: string; zip: string; checksum: string }
 
 /**
  * Android app: the app ships with a full copy of the site, so it works
@@ -127,7 +127,7 @@ export async function initNativeUpdates(onReady: (apply: () => void) => void) {
       const { bundles } = await CapacitorUpdater.list();
       let bundle = bundles.find(b => b.version === remote.id && b.status !== 'error');
       if (!bundle) {
-        bundle = await CapacitorUpdater.download({ url: new URL(remote.zip, SITE_URL).href, version: remote.id });
+        bundle = await CapacitorUpdater.download({ url: new URL(remote.zip, SITE_URL).href, version: remote.id, checksum: remote.checksum });
       }
       await CapacitorUpdater.next({ id: bundle.id }); // applied on next launch/background
       const id = bundle.id;
