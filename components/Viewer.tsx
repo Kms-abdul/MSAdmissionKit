@@ -2,6 +2,7 @@
 import * as React from 'react';
 import { useState, useEffect } from 'react';
 import { PageInfo } from '../types';
+import { BROCHURE_PAGES } from '../constants';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface ViewerProps {
@@ -12,6 +13,7 @@ interface ViewerProps {
   canPrev: boolean;
   total: number;
   currentNumber: number;
+  onPageSelect?: (index: number) => void;
 }
 
 const Viewer: React.FC<ViewerProps> = ({
@@ -21,7 +23,8 @@ const Viewer: React.FC<ViewerProps> = ({
   canNext,
   canPrev,
   total,
-  currentNumber
+  currentNumber,
+  onPageSelect
 }) => {
   const [loading, setLoading] = useState(true);
   const touchStartX = React.useRef<number>(0);
@@ -64,10 +67,26 @@ const Viewer: React.FC<ViewerProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-4">
+        <div className="flex items-center gap-1 sm:gap-2">
+          <button
+            onClick={onPrev}
+            disabled={!canPrev}
+            className="p-1 rounded bg-gray-100 hover:bg-gray-200 text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            title="Previous Page"
+          >
+            <ChevronLeft size={16} />
+          </button>
           <div className="flex items-center bg-gray-100 rounded-lg px-3 py-1 text-xs font-bold text-gray-600">
             {currentNumber} <span className="mx-1 text-gray-400">/</span> {total}
           </div>
+          <button
+            onClick={onNext}
+            disabled={!canNext}
+            className="p-1 rounded bg-gray-100 hover:bg-gray-200 text-gray-600 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            title="Next Page"
+          >
+            <ChevronRight size={16} />
+          </button>
           <button
             onClick={() => {
               if (!document.fullscreenElement) {
@@ -76,7 +95,7 @@ const Viewer: React.FC<ViewerProps> = ({
                 document.exitFullscreen();
               }
             }}
-            className="p-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600 transition-colors"
+            className="p-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600 transition-colors ml-1"
             title="Toggle Fullscreen"
           >
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -88,6 +107,29 @@ const Viewer: React.FC<ViewerProps> = ({
 
       {/* Content Area */}
       <div className="flex-1 overflow-auto bg-slate-200 flex items-center justify-center custom-scrollbar relative">
+        {(currentPage.id === 1 || currentPage.title === "Admission Kit Cover") && onPageSelect && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              const feePageIndex = BROCHURE_PAGES.findIndex(p => p.id === 35 || p.title === "Fee Structure");
+              onPageSelect(feePageIndex !== -1 ? feePageIndex : 34);
+            }}
+            onTouchEnd={(e) => {
+              e.stopPropagation();
+              const feePageIndex = BROCHURE_PAGES.findIndex(p => p.id === 35 || p.title === "Fee Structure");
+              onPageSelect(feePageIndex !== -1 ? feePageIndex : 34);
+            }}
+            className="absolute top-4 right-4 sm:top-6 sm:right-8 z-30 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl sm:rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 font-bold text-xs sm:text-sm flex items-center gap-2 group backdrop-blur-sm border border-emerald-300/40 cursor-pointer hover:scale-105 active:scale-95"
+            title="Go to Fee Structure (Page 35)"
+          >
+            <span>Future Achievers Benefit Program</span>
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </button>
+        )}
+
         {currentPage.title === "Enquiry Form" && (
           <a
             href="https://msea.myclassboard.com/"
@@ -102,27 +144,46 @@ const Viewer: React.FC<ViewerProps> = ({
           </a>
         )}
 
-        <div className="h-full w-full flex items-center justify-center" style={{ maxWidth: '100%', maxHeight: '100%' }}>
-          {loading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-white/50 animate-pulse z-0 rounded-lg">
-              <div className="flex flex-col items-center">
-                <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-                <p className="text-xs text-blue-600 font-bold mt-4 tracking-widest uppercase">Preparing Page...</p>
+        {currentPage.contentUrl || currentPage.id === 35 ? (
+          <div className="h-full w-full flex items-center justify-center relative bg-white">
+            {loading && (
+              <div className="absolute inset-0 flex items-center justify-center bg-white/50 animate-pulse z-10 rounded-lg">
+                <div className="flex flex-col items-center">
+                  <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                  <p className="text-xs text-blue-600 font-bold mt-4 tracking-widest uppercase">Loading Fee Structure...</p>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+            <iframe
+              src={currentPage.contentUrl || "/fee-structure.html"}
+              title={currentPage.title}
+              onLoad={() => setLoading(false)}
+              className={`w-full h-full border-0 transition-opacity duration-300 ${loading ? 'opacity-0' : 'opacity-100'}`}
+            />
+          </div>
+        ) : (
+          <div className="h-full w-full flex items-center justify-center" style={{ maxWidth: '100%', maxHeight: '100%' }}>
+            {loading && (
+              <div className="absolute inset-0 flex items-center justify-center bg-white/50 animate-pulse z-0 rounded-lg">
+                <div className="flex flex-col items-center">
+                  <div className="w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+                  <p className="text-xs text-blue-600 font-bold mt-4 tracking-widest uppercase">Preparing Page...</p>
+                </div>
+              </div>
+            )}
 
-          <img
-            src={currentPage.imageUrl}
-            alt={currentPage.title}
-            onLoad={() => setLoading(false)}
-            className={`
-              block transition-all duration-500 ease-in-out
-              ${loading ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}
-              w-auto object-contain max-h-full max-w-full
-            `}
-          />
-        </div>
+            <img
+              src={currentPage.imageUrl}
+              alt={currentPage.title}
+              onLoad={() => setLoading(false)}
+              className={`
+                block transition-all duration-500 ease-in-out
+                ${loading ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}
+                w-auto object-contain max-h-full max-w-full
+              `}
+            />
+          </div>
+        )}
       </div>
 
       {/* Floating Navigation Controls 

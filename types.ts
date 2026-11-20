@@ -4,6 +4,7 @@ export interface PageInfo {
   title: string;
   category?: string;
   imageUrl: string;
+  contentUrl?: string;
 }
 
 export enum NavigationDirection {

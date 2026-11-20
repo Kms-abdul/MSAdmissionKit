@@ -51,7 +51,7 @@ const App: React.FC = () => {
           className="fixed inset-0 z-[100] bg-slate-900/95 flex flex-col items-center justify-center cursor-pointer"
           onClick={handleEnterFullscreen}
         >
-          <h1 className="text-3xl font-bold text-white mb-2">Admission Kit 2026</h1>
+          <h1 className="text-3xl font-bold text-white mb-2">Admission Kit 2027</h1>
           <p className="text-slate-400 text-sm mb-8">MS Education Academy</p>
           <div className="w-20 h-20 rounded-full bg-blue-600 flex items-center justify-center shadow-2xl hover:bg-blue-500 hover:scale-110 transition-all duration-300">
             <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -89,6 +89,7 @@ const App: React.FC = () => {
           canPrev={currentPageIndex > 0}
           total={BROCHURE_PAGES.length}
           currentNumber={currentPageIndex + 1}
+          onPageSelect={setCurrentPageIndex}
         />
       </div>
     </div>

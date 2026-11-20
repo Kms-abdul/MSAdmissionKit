@@ -36,7 +36,7 @@ export const BROCHURE_PAGES: PageInfo[] = [
   { id: 32, title: "Space & Quran Literacy", imageUrl: "/pages/page_32.jpg" },
   { id: 33, title: "Mega Mind Mapping", imageUrl: "/pages/page_33.jpg" },
   { id: 34, title: "Handwriting Laurels", imageUrl: "/pages/page_34.jpg" },
-  { id: 35, title: "Fee Structure", imageUrl: "/pages/page_35.jpg" },
+  { id: 35, title: "Fee Structure", imageUrl: "/pages/page_35.jpg", contentUrl: "/fee-structure.html" },
   { id: 36, title: "Guidance is Key", imageUrl: "/pages/page_36.jpg" },
   { id: 37, title: "Intermediate Results", imageUrl: "/pages/page_37.jpg" },
   { id: 38, title: "National Footprint - IITs", imageUrl: "/pages/page_38.jpg" },

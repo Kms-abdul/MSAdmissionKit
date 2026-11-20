@@ -25,7 +25,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentIndex, onPageSelect, isOpen, o
       `}
     >
       <div className="px-4 py-2 border-b border-indigo-800/40" style={{ background: 'linear-gradient(135deg, #21b158ff 0%, #182d66ff 80%)' }}>
-        <h1 className="text-base font-bold tracking-tight text-white/200 mt-0.5 ">Admission Kit 2026</h1>
+        <h1 className="text-base font-bold tracking-tight text-white/200 mt-0.5 ">Admission Kit 2027</h1>
         <p className="text-[10px] text-white/100 mt-0.5 uppercase font-semibold">MS Education Academy</p>
       </div>
 
