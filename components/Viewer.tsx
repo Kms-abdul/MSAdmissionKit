@@ -139,7 +139,7 @@ const Viewer: React.FC<ViewerProps> = ({
             className="absolute top-4 right-4 sm:top-6 sm:right-8 z-30 bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl sm:rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 font-bold text-xs sm:text-sm flex items-center gap-2 group backdrop-blur-sm border border-emerald-300/40 cursor-pointer hover:scale-105 active:scale-95"
             title="Go to Fee Structure (Page 35)"
           >
-            <span>Future Achievers Benefit Program</span>
+            <span>Fee & Scheme Portal (FSP)</span>
             <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 sm:w-5 sm:h-5 group-hover:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 12h14"></path>
               <path d="m12 5 7 7-7 7"></path>
