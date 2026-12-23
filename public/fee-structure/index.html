@@ -514,6 +514,14 @@ $("round").addEventListener("change", () => { render(); buildSrf(); });
 /* ===== SRF Benefits & Guidelines screen ===== */
 function fmtD(iso){ if(iso.startsWith("2099")) return "Till End"; const [y,m,d] = iso.split("-"); return `${d}/${m}/${y}`; }
 function perkLabel(k){ if(k.startsWith("₹")) return k; const one = k.includes("(1 set)"); return k.replace(" (1 set)","") + " Free" + (one ? " (1 Set)" : ""); }
+const isClassGreaterThanFive = c => /^\d+$/.test(c) && Number(c) > 5;
+function existingBenefitLabel(label, c){
+  if(isClassGreaterThanFive(c)){
+    if(label === "Text Book Free") return "Workbook Free";
+    if(label === "Activity Material Free") return null;
+  }
+  return label;
+}
 function buildSrf(){
   const bn = $("otBranch").value, c = $("otCls").value, rk = $("round").value;
   if(!bn || !c){ $("srfBody").innerHTML = '<div class="card"><p class="muted" style="margin:0">Select a branch and class above to see the OTP benefits and fees.</p></div>'; return; }
@@ -527,7 +535,12 @@ function buildSrf(){
   ROUNDS.filter(r => r.key === rk).forEach(r => {
     const cur = {"SRF": r.srf ? r.srf[cat] : r.r3[cat][g], "SD": r.sd, "Application Form": r.form, "Registration": r.reg};
     const tb = keys.reduce((a,k) => a + base[k], 0), tc = keys.reduce((a,k) => a + cur[k], 0);
-    const perks = Object.entries(r.perks).filter(([k,v]) => v).map(([k]) => perkLabel(k));
+    let perks = Object.entries(r.perks).filter(([k,v]) => v).map(([k]) => perkLabel(k));
+    if(isClassGreaterThanFive(c)){
+      perks = perks
+        .map(p => p === "Text Books Free" ? "Workbook Free" : p)
+        .filter(p => p !== "Activity Material Free");
+    }
     h += `<div class="bkwrap"><div class="bktitle">${r.name} : ${fmtD(r.from)} to ${fmtD(r.to)}</div>
       <div class="bkgrid"><div><div class="scroll"><table class="bk"><thead><tr><th>Particular</th><th>Total</th><th>Fees</th><th>Saving</th></tr></thead><tbody>
       ${keys.map(k => `<tr><td>${k}</td><td>${inr(base[k])}</td><td>${inr(cur[k])}</td><td>${inr(base[k]-cur[k])}</td></tr>`).join("")}
@@ -593,10 +606,14 @@ function renderExist(){
   const key = fm ? "fm" : $("exRound").value;
   if(!key){ $("exBody").innerHTML = '<p class="muted" style="margin:0">Select a round, or tap “First-Month Scheme”, to see the benefits for existing students.</p>'; return; }
   const d = EXIST[key];
+  const c = $("exCls").value;
+  const rows = d.rows
+    .map(([label, enabled]) => [existingBenefitLabel(label, c), enabled])
+    .filter(([label, enabled]) => label && enabled);
   $("exBody").innerHTML = `<h2>${d.title}</h2>
     <p class="muted" style="margin:-6px 0 12px">${d.sub} (Hyderabad time) · For existing / promoting students</p>
     <div class="scroll"><table><thead><tr><th>Scheme Period</th><th style="text-align:right">Benefits</th></tr></thead><tbody>
-    ${d.rows.filter(r => r[1]).map(r => `<tr><td>${r[0]}</td><td style="text-align:right">${tick(r[1])}</td></tr>`).join("")}</tbody></table></div>`;
+    ${rows.map(r => `<tr><td>${r[0]}</td><td style="text-align:right">${tick(r[1])}</td></tr>`).join("")}</tbody></table></div>`;
 }
 $("exRound").addEventListener("change", () => { $("exFirst").setAttribute("aria-pressed", "false"); renderExist(); });
 $("exFirst").addEventListener("click", () => {
@@ -1197,7 +1214,7 @@ function renderTelHeader(){
 function telSync(){
   const b = $("tBranch").value, c = $("tCls").value;
   BC.forEach(([b2,c2]) => { $(b2).value = b; $(c2).value = c; });
-  render(); buildSrf(); renderExStats(); renderTelHeader();
+  render(); buildSrf(); renderExist(); renderExStats(); renderTelHeader();
 }
 $("tBranch").addEventListener("change", telSync);
 $("tCls").addEventListener("change", telSync);
